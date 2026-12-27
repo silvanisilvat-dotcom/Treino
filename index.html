@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Treino">
-<meta name="theme-color" content="#0b0c10">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Treino do Silvaní</title>
@@ -190,6 +190,32 @@
   .anim img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   .anim img + img { opacity: 0; }
   .anim.fim img + img { opacity: 1; }
+  /* ---------- Tema claro, letras maiores, botões rosa ---------- */
+  :root { --bg:#fff; --bg2:#fff; --glass:#fdf2f7; --glass-b:#f3c6da; --txt:#1d1b20; --sub:#55505c; --gold:#b0125b; --gold2:#d6246e; --ok:#0b7a58; }
+  body { background:#fff; zoom:1.15; }
+  .hero, .card, .ex, .rotina-card, .hist-item { background:#fff; border:1.5px solid var(--glass-b); box-shadow:0 8px 22px -16px rgba(176,18,91,.45); }
+  .ring .trilha { stroke:#f8dbe8; }
+  #gradOuro stop { stop-color:#d6246e; }
+  .btn, .abas button, .rest, .video { background:#fde7f1; color:#8f0e4a; border:1.5px solid #f3a9ca; font-size:15px; }
+  .abas button.on, .btn.principal { background:#d6246e; color:#fff; border-color:#d6246e; box-shadow:none; }
+  .btn.ok, .btn.spot { background:#e2f6ee; color:#0b6b4d; border-color:#9fdcc4; }
+  .btn.yt { background:#ffe9e7; color:#a3241a; border-color:#ffb4ac; }
+  .btn.perigo { background:#f3eefc; color:#53308f; border-color:#cdbcf0; }
+  .serie, .num { background:#fde7f1; }
+  .ring .num { background:none; }
+  .chk { border-color:#d6246e; color:#fff; }
+  .carga input, select { background:#fff; border:1.5px solid var(--glass-b); color:var(--txt); font-size:17px; }
+  select { width:100%; padding:10px; border-radius:12px; }
+  .ex-foot { flex-wrap:wrap; border-top-color:#f8dbe8; }
+  .ex.feito { opacity:.6; }
+  .alerta { color:#fff; }
+  .serie, .rest, .ult, .aviso, .hist-linha, .hist-dia small, h2, .rotulo { font-size:14px; }
+  .topo p, .hero .txt span, .dia-foco span, .carga { font-size:15px; }
+  .ex-nome { font-size:18px; }
+  .maximo { display:flex; gap:8px; align-items:center; width:100%; font-size:14px; }
+  .maximo input { width:20px; height:20px; accent-color:#d6246e; }
+  .sobe { width:100%; background:#fff4d6; color:#6b4a00; border-radius:10px; padding:8px 10px; font-weight:700; }
+  .versiculo { margin:14px 0 0; padding:14px 16px; border-radius:18px; background:#f3eefc; color:#3d2470; font-size:17px; line-height:1.45; }
 </style>
 </head>
 <body>
@@ -763,6 +789,113 @@ PLAYLISTS.forEach(p => {
 mostrarDia(diaAtual);
 renderHistorico();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+<script>
+(() => {
+const ler = (k, p) => { try { return JSON.parse(localStorage.getItem(k)) ?? p; } catch (e) { return p; } };
+const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const secao = (titulo, html) => { const d = document.createElement("div"); d.innerHTML = "<h2>" + titulo + "</h2><div class='card'>" + html + "</div>"; const ref = $("historico").previousElementSibling; ref.before(...d.childNodes); };
+const nomes = [...new Set(DIAS.flatMap(d => d.exercicios.map(e => e.nome)))];
+const hojeISO = () => new Date().toLocaleDateString("sv-SE");
+
+// Versículo do dia (Almeida)
+const VERS = [["Posso todas as coisas naquele que me fortalece.","Filipenses 4:13"],["A alegria do Senhor é a vossa força.","Neemias 8:10"],["O Senhor é a minha força e o meu escudo.","Salmos 28:7"],["Deus é o nosso refúgio e fortaleza, socorro bem presente na angústia.","Salmos 46:1"],["Esforça-te, e tem bom ânimo.","Josué 1:9"],["Não temas, porque eu sou contigo.","Isaías 41:10"],["Os que esperam no Senhor renovarão as forças.","Isaías 40:31"]];
+const v = VERS[Math.floor(Date.now() / 864e5) % VERS.length];
+document.querySelector(".hero").insertAdjacentHTML("beforebegin", "<div class='versiculo'>“" + v[0] + "”<br><small>" + v[1] + "</small></div>");
+
+// Frequência
+secao("Frequência", "<div class='rotulo'>Dias treinados nesta semana</div><div class='numero' id='freqN'>0</div><p class='aviso' id='freqT' style='text-align:center'></p>");
+const segunda = d => { const x = new Date(d); x.setHours(12,0,0,0); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x.toDateString(); };
+function frequencia() {
+  const datas = lerHistorico().map(r => { const [d,m,a] = r.data.split("/"); return new Date(a, m-1, d, 12); });
+  const atualSem = segunda(new Date());
+  $("freqN").textContent = new Set(datas.filter(d => segunda(d) === atualSem).map(String)).size;
+  const semanas = new Set(datas.map(segunda));
+  const x = new Date(); x.setHours(12,0,0,0);
+  if (!semanas.has(segunda(x))) x.setDate(x.getDate() - 7);
+  let n = 0; while (semanas.has(segunda(x))) { n++; x.setDate(x.getDate() - 7); }
+  $("freqT").textContent = "Semanas seguidas treinando: " + n;
+}
+
+// Gráfico de cargas
+secao("Evolução das cargas", "<select id='grafSel'></select><div id='graf'></div>");
+nomes.forEach(n => $("grafSel").add(new Option(n, n)));
+nomes.forEach(n => { const c = parseFloat(localStorage.getItem("carga|" + n)); if (c && !localStorage.getItem("cargas|" + n)) gravar("cargas|" + n, [[hojeISO(), c]]); });
+function grafico() {
+  const p = ler("cargas|" + $("grafSel").value, []);
+  if (!p.length) { $("graf").innerHTML = "<p class='aviso'>Anote a carga no exercício para ver o gráfico.</p>"; return; }
+  const max = Math.max(...p.map(r => r[1])) || 1;
+  const xy = p.map((r, i) => [p.length > 1 ? 15 + i * 270 / (p.length - 1) : 150, 110 - r[1] / max * 90]);
+  $("graf").innerHTML = "<svg viewBox='0 0 300 120' width='100%'><polyline fill='none' stroke='#d6246e' stroke-width='3' points='" + xy.join(" ") + "'/>" + xy.map(c => "<circle cx='" + c[0] + "' cy='" + c[1] + "' r='5' fill='#d6246e'/>").join("") + "</svg><p class='aviso'>Primeira: " + p[0][1] + " kg · Atual: " + p[p.length-1][1] + " kg · Maior: " + max + " kg</p>";
+}
+$("grafSel").onchange = grafico;
+document.addEventListener("change", e => {
+  if (!e.target.matches(".carga input")) return;
+  const nome = e.target.closest(".ex").querySelector(".ex-nome").textContent, kg = parseFloat(e.target.value);
+  if (!(kg >= 0)) return;
+  const p = ler("cargas|" + nome, []).filter(r => r[0] !== hojeISO());
+  p.push([hojeISO(), kg]); gravar("cargas|" + nome, p);
+  $("grafSel").value = nome; grafico();
+});
+
+// Aviso de progressão
+function progressao() {
+  document.querySelectorAll("#exercicios .ex").forEach(card => {
+    if (card.querySelector(".maximo") || card.querySelector(".sobe")) return;
+    const nome = card.querySelector(".ex-nome").textContent, foot = card.querySelector(".ex-foot");
+    const m = ler("max|" + nome, null), kg = localStorage.getItem("carga|" + nome) || "";
+    if (m && m.dia !== hojeISO() && m.kg === kg) foot.insertAdjacentHTML("afterbegin", "<div class='sobe'>⬆️ Hora de subir a carga ou dificultar o movimento!</div>");
+    const l = document.createElement("label"); l.className = "maximo";
+    l.innerHTML = "<input type='checkbox'> Fiz todas as séries no máximo, com boa técnica";
+    const c = l.firstChild; c.checked = !!m && m.dia === hojeISO();
+    c.onchange = () => gravar("max|" + nome, c.checked ? { dia: hojeISO(), kg: localStorage.getItem("carga|" + nome) || "" } : null);
+    foot.appendChild(l);
+  });
+}
+new MutationObserver(progressao).observe($("exercicios"), { childList: true });
+
+// Spinning
+const FASES = [["Aquecimento leve",300]];
+for (let i = 1; i <= 6; i++) FASES.push(["Forte " + i + " de 6",60], ["Leve",120]);
+FASES.push(["Desaceleração",180]);
+secao("Treino de spinning · 26 min", "<div class='rotulo' id='spinF'>Pronto para pedalar</div><div class='numero' id='spinT'>26:00</div><div class='btns'><button class='btn principal' id='spinB'>Iniciar</button></div><p class='aviso'>Forte: difícil de conversar. Se sentir tontura ou dor no peito, pare.</p>");
+let timer = null;
+$("spinB").onclick = () => {
+  const parar = txt => { clearInterval(timer); timer = null; $("spinB").textContent = "Iniciar"; $("spinF").textContent = txt; $("spinT").textContent = "26:00"; };
+  if (timer) return parar("Pronto para pedalar");
+  ativarAudio(); $("spinB").textContent = "Parar";
+  const ini = Date.now(); let ultima = 0;
+  const passo = () => {
+    let t = Math.floor((Date.now() - ini) / 1000), i = 0;
+    while (i < FASES.length && t >= FASES[i][1]) t -= FASES[i++][1];
+    if (i === FASES.length) { sino(); return parar("Concluído! 🎉"); }
+    if (i !== ultima) { ultima = i; sino(); }
+    $("spinF").textContent = FASES[i][0]; $("spinT").textContent = formataTempo((FASES[i][1] - t) * 1000);
+  };
+  timer = setInterval(passo, 500); passo();
+};
+
+// Cópia de segurança
+secao("Cópia de segurança", "<div class='btns'><button class='btn principal' id='bkpS'>Salvar cópia</button><button class='btn' id='bkpR'>Restaurar</button></div><input type='file' id='bkpF' accept='.json' hidden><p class='aviso'>Guarde o arquivo no iCloud ou em Arquivos.</p>");
+const meu = k => k === "historico" || /^(carga|cargas|max|feito)\|/.test(k);
+$("bkpS").onclick = () => {
+  const d = {}; Object.keys(localStorage).filter(meu).forEach(k => d[k] = localStorage.getItem(k));
+  const f = new File([JSON.stringify(d)], "treino-copia-" + hojeISO() + ".json", { type: "application/json" });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f] }).catch(() => {});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; a.click();
+};
+$("bkpR").onclick = () => $("bkpF").click();
+$("bkpF").onchange = async e => {
+  try {
+    const d = JSON.parse(await e.target.files[0].text());
+    Object.entries(d).filter(([k]) => meu(k)).forEach(([k, val]) => localStorage.setItem(k, val));
+    location.reload();
+  } catch (err) { e.target.closest(".card").querySelector(".aviso").textContent = "Não consegui ler esse arquivo."; }
+};
+
+["btnFinalizar","btnApagarHist"].forEach(id => $(id).addEventListener("click", frequencia));
+frequencia(); grafico(); progressao();
+})();
 </script>
 </body>
 </html>
