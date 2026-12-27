@@ -216,6 +216,15 @@
   .maximo input { width:20px; height:20px; accent-color:#d6246e; }
   .sobe { width:100%; background:#fff4d6; color:#6b4a00; border-radius:10px; padding:8px 10px; font-weight:700; }
   .versiculo { margin:14px 0 0; padding:14px 16px; border-radius:18px; background:#f3eefc; color:#3d2470; font-size:17px; line-height:1.45; }
+  body { background:#fff0f6; }
+  .ring .num { display:grid; place-items:center; width:84px; height:84px; border-radius:0; }
+  .tema { width:100%; margin-top:10px; padding:12px; border-radius:14px; font-size:16px; font-weight:700; background:#fde7f1; color:#8f0e4a; border:1.5px solid #f3a9ca; }
+  html.escuro { --bg:#17141a; --glass-b:#6b3450; --txt:#fff; --sub:#d8d0dc; --gold:#ff9cc5; }
+  html.escuro, html.escuro body { background:#17141a; }
+  html.escuro :is(.hero,.card,.ex,.rotina-card,.hist-item) { background:#231d27; }
+  html.escuro :is(.serie,.num) { background:#3a1c2b; }
+  html.escuro .ring .num { background:none; }
+  html.escuro .versiculo { background:#2b2340; color:#e6dcff; }
 </style>
 </head>
 <body>
@@ -895,6 +904,15 @@ $("bkpF").onchange = async e => {
 
 ["btnFinalizar","btnApagarHist"].forEach(id => $(id).addEventListener("click", frequencia));
 frequencia(); grafico(); progressao();
+})();
+</script>
+<script>
+(() => {
+  const b = document.createElement("button"); b.className = "tema";
+  const aplicar = e => { document.documentElement.classList.toggle("escuro", e); b.textContent = e ? "☀️ Usar fundo claro" : "🌙 Usar fundo escuro"; };
+  let escuro = false; try { escuro = localStorage.getItem("tema") === "escuro"; } catch (e) {}
+  b.onclick = () => { escuro = !escuro; aplicar(escuro); try { localStorage.setItem("tema", escuro ? "escuro" : "claro"); } catch (e) {} };
+  document.querySelector(".topo").appendChild(b); aplicar(escuro);
 })();
 </script>
 </body>
