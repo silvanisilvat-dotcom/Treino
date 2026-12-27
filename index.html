@@ -482,6 +482,11 @@ Object.assign(FOTOS, {
 });
 ["Rosca martelo", "Elevação lateral", "Desenvolvimento", "Remada unilateral", "Sumô"].forEach(n =>
   VIDEOS[n] = VIDEOS[n] || "https://www.youtube.com/results?search_query=" + encodeURIComponent(n + " no cross polia como fazer"));
+// Sem fotos com halter: nestes, só o vídeo
+["Búlgaro no step", "Subida no step", "Stiff", "Panturrilha"].forEach(n => {
+  delete FOTOS[n];
+  VIDEOS[n] = VIDEOS[n] || "https://www.youtube.com/results?search_query=" + encodeURIComponent(n + " no cross polia como fazer");
+});
 function animacao(nome) {
   const box = document.createElement("div");
   box.className = "anim";
