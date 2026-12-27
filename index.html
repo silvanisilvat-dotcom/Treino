@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Treino">
+<meta name="theme-color" content="#0b0c10">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Treino do Silvaní</title>
+<style>
+  :root {
+    --bg: #0b0c10;
+    --bg2: #14161d;
+    --glass: rgba(255,255,255,.045);
+    --glass-b: rgba(255,255,255,.07);
+    --txt: #f5f3ee;
+    --sub: #8d93a3;
+    --gold: #e7c27d;
+    --gold2: #b8862f;
+    --ok: #4fd1a5;
+    --red: #ff5a4e;
+    --r: 18px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; background: var(--bg); color: var(--txt);
+    font-family: -apple-system, "SF Pro Text", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(900px 500px at 90% -10%, rgba(231,194,125,.10), transparent 60%),
+      radial-gradient(700px 500px at -10% 30%, rgba(79,209,165,.06), transparent 60%),
+      var(--bg);
+    padding: calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 48px);
+    max-width: 560px; margin: 0 auto;
+  }
+  button { font-family: inherit; }
+  .muted { color: var(--sub); }
+
+  /* ---------- Cabeçalho ---------- */
+  .topo { padding: 14px 4px 6px; }
+  .topo .kicker { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+  .topo h1 { font-size: 30px; font-weight: 800; letter-spacing: -.02em; margin: 6px 0 4px; }
+  .topo p { margin: 0; color: var(--sub); font-size: 14px; line-height: 1.45; }
+
+  .hero {
+    margin: 16px 0 6px; padding: 18px; border-radius: 22px;
+    background: linear-gradient(145deg, #1b1d25 0%, #12141a 100%);
+    border: 1px solid var(--glass-b);
+    display: flex; align-items: center; gap: 16px;
+    box-shadow: 0 20px 40px -20px rgba(0,0,0,.6);
+  }
+  .ring { position: relative; width: 84px; height: 84px; flex: 0 0 auto; }
+  .ring svg { transform: rotate(-90deg); width: 84px; height: 84px; }
+  .ring .trilha { stroke: rgba(255,255,255,.08); }
+  .ring .prog { stroke: url(#gradOuro); transition: stroke-dashoffset .5s ease; }
+  .ring .num { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .hero .txt b { display: block; font-size: 17px; font-weight: 700; }
+  .hero .txt span { display: block; color: var(--sub); font-size: 13px; margin-top: 4px; line-height: 1.4; }
+
+  /* ---------- Abas ---------- */
+  .abas { display: flex; gap: 8px; overflow-x: auto; padding: 10px 2px 4px; scrollbar-width: none; }
+  .abas::-webkit-scrollbar { display: none; }
+  .abas button {
+    flex: 0 0 auto; border: 1px solid var(--glass-b); background: var(--glass); color: var(--sub);
+    border-radius: 999px; padding: 9px 15px; font-size: 14px; font-weight: 600; transition: all .2s ease;
+  }
+  .abas button.on { background: linear-gradient(135deg, var(--gold), var(--gold2)); color: #15110a; border-color: transparent; box-shadow: 0 6px 18px -6px rgba(231,194,125,.6); }
+  .dia-foco { margin: 18px 4px 8px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .dia-foco b { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+  .dia-foco span { font-size: 13px; color: var(--sub); text-align: right; }
+
+  /* ---------- Exercícios ---------- */
+  .ex {
+    background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+    border: 1px solid var(--glass-b); border-radius: var(--r);
+    padding: 14px; margin-bottom: 10px; transition: opacity .25s ease, border-color .25s ease;
+  }
+  .ex.feito { opacity: .5; }
+  .ex.feito .ex-nome { text-decoration: line-through; text-decoration-color: rgba(255,255,255,.3); }
+  .ex-top { display: flex; align-items: center; gap: 12px; }
+  .num {
+    width: 30px; height: 30px; flex: 0 0 auto; border-radius: 10px; display: grid; place-items: center;
+    background: rgba(231,194,125,.12); color: var(--gold); font-weight: 800; font-size: 13px; font-variant-numeric: tabular-nums;
+  }
+  .ex-info { flex: 1; min-width: 0; }
+  .ex-nome { font-size: 16px; font-weight: 650; line-height: 1.25; }
+  .ex-meta { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+  .serie { font-size: 12px; color: var(--gold); background: rgba(231,194,125,.10); padding: 4px 9px; border-radius: 8px; font-weight: 600; }
+  .rest {
+    font-size: 12px; color: var(--sub); background: rgba(255,255,255,.05); border: 1px solid var(--glass-b);
+    padding: 4px 9px; border-radius: 8px; font-weight: 600; white-space: nowrap;
+  }
+  .rest:active { transform: scale(.96); }
+  .chk {
+    width: 32px; height: 32px; flex: 0 0 auto; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.22);
+    background: transparent; color: #0b0c10; font-size: 15px; font-weight: 800; display: grid; place-items: center; transition: all .2s ease;
+  }
+  .ex.feito .chk { background: var(--ok); border-color: var(--ok); }
+  .ex-foot { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.05); }
+  .carga { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--sub); }
+  .carga input {
+    width: 84px; background: rgba(0,0,0,.35); border: 1px solid var(--glass-b); border-radius: 10px;
+    padding: 8px 10px; color: var(--txt); font-size: 15px; font-variant-numeric: tabular-nums;
+  }
+  .carga input:focus { outline: none; border-color: var(--gold); }
+  .ult { font-size: 12px; color: var(--sub); }
+  .video {
+    margin-left: auto; text-decoration: none; color: var(--txt); font-size: 13px; font-weight: 600;
+    background: rgba(255,90,78,.12); border: 1px solid rgba(255,90,78,.25);
+    padding: 8px 12px; border-radius: 999px; white-space: nowrap;
+  }
+  .rotina-card {
+    background: var(--glass); border: 1px solid var(--glass-b); border-radius: var(--r);
+    padding: 16px; font-size: 14px; color: var(--sub); line-height: 1.6;
+  }
+  .rotina-card b { color: var(--txt); font-weight: 650; }
+
+  /* ---------- Seções ---------- */
+  h2 {
+    font-size: 12px; color: var(--sub); text-transform: uppercase; letter-spacing: .16em; font-weight: 700;
+    margin: 30px 4px 12px; display: flex; align-items: center; gap: 10px;
+  }
+  h2::after { content: ""; flex: 1; height: 1px; background: var(--glass-b); }
+  .card {
+    background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+    border: 1px solid var(--glass-b); border-radius: 22px; padding: 18px;
+    box-shadow: 0 20px 40px -28px rgba(0,0,0,.8);
+  }
+  .rotulo { text-align: center; color: var(--sub); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; }
+  .numero {
+    font-size: 52px; font-weight: 800; text-align: center; letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums; margin: 6px 0 14px; font-family: ui-rounded, -apple-system, system-ui, sans-serif;
+  }
+  .numero.peq { font-size: 34px; color: var(--gold); }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    flex: 1; min-width: 92px; border: 1px solid var(--glass-b); border-radius: 14px; padding: 13px 10px;
+    background: rgba(255,255,255,.05); color: var(--txt); font-size: 14px; font-weight: 650; text-align: center; transition: transform .1s ease;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn.principal { background: linear-gradient(135deg, var(--gold), var(--gold2)); color: #15110a; border-color: transparent; }
+  .btn.ok { background: rgba(79,209,165,.14); color: var(--ok); border-color: rgba(79,209,165,.3); }
+  .btn.perigo { color: var(--sub); }
+  .sep { height: 1px; background: var(--glass-b); margin: 18px 0; }
+  .aviso { font-size: 12px; color: var(--sub); margin: 14px 4px 0; line-height: 1.5; }
+
+  /* Descanso: presets em chips */
+  .presets { display: flex; gap: 8px; margin-bottom: 10px; }
+  .presets .btn { min-width: 0; padding: 11px 6px; }
+
+  /* ---------- Alerta ---------- */
+  .alerta {
+    position: fixed; left: 14px; right: 14px; top: calc(env(safe-area-inset-top) + 12px); z-index: 10;
+    background: linear-gradient(135deg, var(--gold), var(--gold2)); color: #15110a;
+    border-radius: 18px; padding: 16px 18px; font-weight: 750; text-align: center; font-size: 16px;
+    box-shadow: 0 18px 40px -10px rgba(231,194,125,.55); display: none; max-width: 532px; margin: 0 auto;
+  }
+  .alerta.on { display: block; animation: pulsa 1s ease-in-out infinite alternate; }
+  @keyframes pulsa { from { transform: scale(1); } to { transform: scale(1.025); } }
+
+  /* ---------- Histórico ---------- */
+  .timeline { position: relative; padding-left: 18px; }
+  .timeline::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 1px; background: var(--glass-b); }
+  .hist-item { position: relative; background: var(--glass); border: 1px solid var(--glass-b); border-radius: 16px; padding: 13px 14px; margin-bottom: 10px; }
+  .hist-item::before {
+    content: ""; position: absolute; left: -18px; top: 18px; width: 11px; height: 11px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--gold2)); box-shadow: 0 0 0 4px var(--bg);
+  }
+  .hist-dia { font-weight: 700; font-size: 15px; display: flex; justify-content: space-between; gap: 8px; }
+  .hist-dia small { color: var(--sub); font-weight: 500; font-size: 12px; }
+  .hist-linha { font-size: 13px; color: var(--sub); margin-top: 6px; line-height: 1.5; }
+  .hist-linha b { color: var(--txt); font-weight: 650; font-variant-numeric: tabular-nums; }
+  .hist-linha .dest { color: var(--gold); font-weight: 700; }
+
+  /* ---------- Louvores ---------- */
+  audio { width: 100%; margin-top: 2px; border-radius: 12px; }
+  .faixa { padding: 11px 12px; border-radius: 12px; font-size: 15px; color: var(--sub); }
+  .faixa.ativa { background: rgba(231,194,125,.10); color: var(--gold); font-weight: 650; }
+  .agora { font-size: 13px; color: var(--sub); margin: 10px 2px; min-height: 18px; }
+  .btn.yt { background: rgba(255,90,78,.14); color: #ff8a80; border-color: rgba(255,90,78,.3); }
+  .btn.spot { background: rgba(79,209,165,.14); color: var(--ok); border-color: rgba(79,209,165,.3); }
+  .along { margin: 4px 0 12px; }
+  .along .rotulo { text-align: left; margin: 0 4px 8px; }
+  .along .btn { text-decoration: none; display: block; }
+  .along.depois { margin-top: 14px; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gradOuro" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f3d99a"/><stop offset="100%" stop-color="#b8862f"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="alerta" id="alerta" onclick="this.classList.remove('on')">⏰ Descanso finalizado · próxima série<br><small style="font-weight:600;opacity:.75">toque para fechar</small></div>
+
+<header class="topo">
+  <div class="kicker">Programa semanal</div>
+  <h1>Treino do Silvaní</h1>
+  <p>Cada músculo 2× por semana · ~60 min · monocross, bike, step e colchonete</p>
+</header>
+
+<section class="hero">
+  <div class="ring">
+    <svg viewBox="0 0 84 84">
+      <circle class="trilha" cx="42" cy="42" r="36" fill="none" stroke-width="7"/>
+      <circle class="prog" id="anelProg" cx="42" cy="42" r="36" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="226.2" stroke-dashoffset="226.2"/>
+    </svg>
+    <div class="num" id="anelNum">0%</div>
+  </div>
+  <div class="txt">
+    <b id="heroTitulo">Hoje</b>
+    <span id="heroSub">Marque os exercícios conforme for concluindo.</span>
+  </div>
+</section>
+
+<nav class="abas" id="abas"></nav>
+<div class="dia-foco"><b id="foco"></b><span id="contagem"></span></div>
+<div id="exercicios"></div>
+
+<h2>Cronômetros</h2>
+<div class="card">
+  <div class="rotulo">Treino</div>
+  <div class="numero" id="tempoTreino">00:00</div>
+  <div class="btns">
+    <button class="btn principal" id="btnTreino">Iniciar</button>
+    <button class="btn ok" id="btnFinalizar">Finalizar</button>
+    <button class="btn" id="btnZerar">Zerar</button>
+  </div>
+  <div class="sep"></div>
+  <div class="rotulo">Descanso entre séries</div>
+  <div class="numero peq" id="tempoDescanso">--</div>
+  <div class="presets">
+    <button class="btn" data-desc="60">60s</button>
+    <button class="btn" data-desc="90">90s</button>
+    <button class="btn" data-desc="120">2 min</button>
+    <button class="btn perigo" id="btnPararDesc">Parar</button>
+  </div>
+  <p class="aviso">Ao fim do descanso, o sino toca, o celular vibra (quando suportado) e o aviso aparece no topo. Deixe o volume ligado.</p>
+</div>
+
+<h2>Histórico de treinos</h2>
+<div class="timeline" id="historico"></div>
+<div class="btns" style="margin-top:6px"><button class="btn perigo" id="btnApagarHist">Apagar histórico</button></div>
+<p class="aviso">O histórico fica salvo neste navegador e neste aparelho.</p>
+
+<h2>Rotina diária</h2>
+<div class="rotina-card">
+  <b>Aquecimento:</b> bike 5 min + alongamento em movimento<br>
+  <b>Final:</b> bike 3 min + alongamento parado, 30 s por lado
+</div>
+
+<h2>Sábado e domingo</h2>
+<div class="rotina-card">
+  <b>Sábado:</b> bike leve + mobilidade (opcional, ~35 min)<br>
+  <b>Domingo:</b> descanso
+</div>
+
+<h2>Louvores</h2>
+<div class="card">
+  <audio id="player" controls preload="none"></audio>
+  <div class="agora" id="agora">Escolha uma faixa</div>
+  <div id="faixas"></div>
+  <div class="btns" id="playlists" style="margin-top:12px"></div>
+  <p class="aviso">Com a tela ligada e o app aberto, a música segue tocando. Com a tela bloqueada, o iPhone pode pausar o player; use o botão de playlist para ouvir em segundo plano.</p>
+</div>
+
+<script>
+/* ============================================================
+   EDITE SOMENTE ESTA PARTE
+   ============================================================ */
+
+// Treinos (ordem: Segunda a Domingo)
+const DIAS = [
+  { nome: "Segunda", foco: "Peito, ombros e tríceps", exercicios: [
+    { nome: "Flexão no step", series: "3×8–15" },
+    { nome: "Crucifixo unilateral de cima pra baixo", series: "3×12–15 por lado" },
+    { nome: "Desenvolvimento", series: "3×10–12" },
+    { nome: "Elevação lateral", series: "2×12–15 por lado" },
+    { nome: "Tríceps na corda", series: "3×10–15" },
+    { nome: "Tríceps acima da cabeça", series: "2×12–15" },
+  ]},
+  { nome: "Terça", foco: "Costas e bíceps", exercicios: [
+    { nome: "Puxada frente", series: "3×8–12" },
+    { nome: "Remada sentada", series: "3×10–12" },
+    { nome: "Remada unilateral", series: "2×10–12 por lado" },
+    { nome: "Pulldown", series: "2×12–15" },
+    { nome: "Face pull", series: "2×12–15" },
+    { nome: "Rosca direta", series: "2×10–12" },
+    { nome: "Rosca martelo", series: "2×12–15" },
+  ]},
+  { nome: "Quarta", foco: "Pernas (frente da coxa) + abdômen", exercicios: [
+    { nome: "Búlgaro no step", series: "3×8–12 por perna" },
+    { nome: "Subida no step", series: "2×10 por perna" },
+    { nome: "Sumô", series: "3×10–12" },
+    { nome: "Extensão de joelho", series: "2×12–15 por perna" },
+    { nome: "Stiff", series: "2×10–12" },
+    { nome: "Panturrilha", series: "3×12–20" },
+    { nome: "Abdominal na polia", series: "2×12–15" },
+  ]},
+  { nome: "Quinta", foco: "Superiores completo (2ª vez)", exercicios: [
+    { nome: "Puxada frente", series: "3×8–12" },
+    { nome: "Crucifixo unilateral de cima pra baixo", series: "3×12–15 por lado" },
+    { nome: "Remada unilateral", series: "2×10–12 por lado" },
+    { nome: "Flexão no step", series: "3×8–15" },
+    { nome: "Desenvolvimento", series: "3×10–12" },
+    { nome: "Elevação lateral", series: "2×12–15 por lado" },
+    { nome: "Tríceps na corda", series: "3×10–15" },
+    { nome: "Rosca martelo", series: "2×12–15" },
+  ]},
+  { nome: "Sexta", foco: "Glúteo e posterior + abdômen", exercicios: [
+    { nome: "Hip thrust", series: "3×10–15" },
+    { nome: "Stiff", series: "3×8–12" },
+    { nome: "Coice", series: "2×12–15 por perna" },
+    { nome: "Abdução", series: "2×12–15 por perna" },
+    { nome: "Subida no step", series: "2×10 por perna" },
+    { nome: "Flexão de joelho", series: "2×12–15 por perna" },
+    { nome: "Panturrilha", series: "2×12–20" },
+    { nome: "Prancha", series: "2×30–45 s" },
+  ]},
+  { nome: "Sábado", foco: "Bike leve + mobilidade (opcional, ~35 min)", exercicios: [] },
+  { nome: "Domingo", foco: "Descanso", exercicios: [] },
+];
+
+// Links de vídeo específicos. Cole aqui o link do seu vídeo para cada exercício.
+// Se ficar vazio, o botão "Assistir" abre uma busca no YouTube pelo nome do exercício.
+const VIDEOS = {
+  // "Flexão no step": "https://www.youtube.com/watch?v=...",
+};
+
+// Alongamentos por grupo muscular de cada dia.
+// Antes do treino: alongamento dinâmico. Depois do treino: alongamento estático.
+// "base": termo do músculo usado na busca do YouTube.
+// "url": se preencher com o link do seu vídeo, o botão abre esse vídeo no lugar da busca.
+const ALONGAMENTO = {
+  Segunda: [
+    { grupo: "Peito",    base: "peitoral", url: "" },
+    { grupo: "Ombros",   base: "ombros deltoide", url: "" },
+    { grupo: "Tríceps",  base: "tríceps", url: "" },
+  ],
+  Terça: [
+    { grupo: "Costas",   base: "dorsal costas", url: "" },
+    { grupo: "Bíceps",   base: "bíceps", url: "" },
+  ],
+  Quarta: [
+    { grupo: "Quadríceps", base: "quadríceps frente da coxa", url: "" },
+    { grupo: "Adutores",   base: "adutores virilha", url: "" },
+    { grupo: "Posterior",  base: "posterior de coxa isquiotibiais", url: "" },
+    { grupo: "Panturrilha", base: "panturrilha", url: "" },
+    { grupo: "Abdômen",    base: "abdômen", url: "" },
+  ],
+  Quinta: [
+    { grupo: "Peito",    base: "peitoral", url: "" },
+    { grupo: "Costas",   base: "dorsal costas", url: "" },
+    { grupo: "Ombros",   base: "ombros deltoide", url: "" },
+    { grupo: "Bíceps",   base: "bíceps", url: "" },
+    { grupo: "Tríceps",  base: "tríceps", url: "" },
+  ],
+  Sexta: [
+    { grupo: "Glúteos",  base: "glúteos", url: "" },
+    { grupo: "Posterior", base: "posterior de coxa isquiotibiais", url: "" },
+    { grupo: "Abdutores", base: "abdutores quadril", url: "" },
+    { grupo: "Panturrilha", base: "panturrilha", url: "" },
+    { grupo: "Abdômen",   base: "abdômen", url: "" },
+  ],
+  Sábado: [
+    { grupo: "Quadril",  base: "quadril flexor", url: "" },
+    { grupo: "Coluna",   base: "coluna lombar", url: "" },
+    { grupo: "Ombros",   base: "ombros deltoide", url: "" },
+    { grupo: "Posterior", base: "posterior de coxa isquiotibiais", url: "" },
+  ],
+};
+
+// Louvores tocados no player (link direto para arquivo .mp3 ou .m4a). Pode deixar vazio.
+const LOUVORES = [
+  // { titulo: "Louvor 1", url: "https://.../louvor1.mp3" },
+];
+
+// Playlists para ouvir em segundo plano (Spotify, YouTube Music)
+const PLAYLISTS = [
+  // { nome: "Spotify", url: "https://open.spotify.com/playlist/..." },
+  // { nome: "YouTube Music", url: "https://music.youtube.com/playlist?list=..." },
+];
+
+/* ============================================================ */
+
+// Descanso sugerido por tipo de exercício (segundos).
+// Compostos pesados: 2 min, para recuperar a força entre as séries.
+// Compostos leves e médios: 90 s.
+// Isolados e panturrilha/abdômen: 60 s.
+const DESC_120 = ["Hip thrust", "Stiff", "Búlgaro no step", "Sumô", "Remada sentada", "Puxada frente", "Desenvolvimento", "Remada unilateral"];
+const DESC_90  = ["Flexão no step", "Crucifixo unilateral de cima pra baixo", "Subida no step", "Pulldown"];
+function descansoPara(nome) {
+  if (DESC_120.includes(nome)) return 120;
+  if (DESC_90.includes(nome)) return 90;
+  return 60;
+}
+function rotuloTempo(s) { return s >= 60 ? (s / 60) + " min" : s + " s"; }
+
+const $ = id => document.getElementById(id);
+const hoje = new Date().toDateString();
+let diaAtual = (new Date().getDay() + 6) % 7; // Segunda = 0 ... Domingo = 6
+
+// ---------- Progresso ----------
+function atualizaProgresso() {
+  const total = document.querySelectorAll("#exercicios .ex").length;
+  const feitos = document.querySelectorAll("#exercicios .ex.feito").length;
+  const pct = total ? Math.round(feitos / total * 100) : 0;
+  const C = 226.2;
+  $("anelProg").style.strokeDashoffset = String(C - (C * pct / 100));
+  $("anelNum").textContent = pct + "%";
+  $("contagem").textContent = total ? feitos + " de " + total + " feitos" : "";
+  const dia = DIAS[diaAtual];
+  $("heroTitulo").textContent = dia.nome === DIAS[(new Date().getDay() + 6) % 7].nome ? "Hoje · " + dia.nome : dia.nome;
+  $("heroSub").textContent = !total
+    ? dia.foco
+    : pct === 100 ? "Treino concluído. Excelente trabalho!" : "Marque os exercícios conforme for concluindo.";
+}
+
+// ---------- Abas dos dias ----------
+// Bloco de alongamento (antes ou depois do treino do dia)
+function alongaBarra(nomeDia, momento) {
+  const grupos = ALONGAMENTO[nomeDia];
+  if (!grupos || !grupos.length) return null;
+  const tipo = momento === "antes" ? "dinâmico" : "estático";
+  const box = document.createElement("div");
+  box.className = "along " + momento;
+  const rot = document.createElement("div");
+  rot.className = "rotulo";
+  rot.textContent = momento === "antes" ? "Alongamento antes · dinâmico" : "Alongamento depois · estático";
+  const linhas = document.createElement("div");
+  linhas.className = "btns";
+  grupos.forEach(g => {
+    const a = document.createElement("a");
+    a.className = "btn";
+    a.href = g.url || "https://www.youtube.com/results?search_query=" + encodeURIComponent("alongamento " + tipo + " " + g.base);
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = g.grupo;
+    linhas.appendChild(a);
+  });
+  box.append(rot, linhas);
+  return box;
+}
+
+function mostrarDia(i) {
+  diaAtual = i;
+  [...$("abas").children].forEach((b, j) => b.classList.toggle("on", j === i));
+  const dia = DIAS[i];
+  $("foco").textContent = dia.nome + " · " + dia.foco;
+  const lista = $("exercicios");
+  lista.innerHTML = "";
+  const antes = alongaBarra(dia.nome, "antes");
+  if (antes) lista.appendChild(antes);
+  if (!dia.exercicios.length) {
+    lista.insertAdjacentHTML("beforeend", '<div class="rotina-card">' + dia.foco + '</div>');
+  } else {
+    dia.exercicios.forEach((ex, k) => lista.appendChild(cartaoExercicio(ex, k + 1)));
+  }
+  const depois = alongaBarra(dia.nome, "depois");
+  if (depois) lista.appendChild(depois);
+  atualizaProgresso();
+}
+
+DIAS.forEach((d, i) => {
+  const b = document.createElement("button");
+  b.textContent = d.nome.slice(0, 3);
+  b.onclick = () => mostrarDia(i);
+  $("abas").appendChild(b);
+});
+
+// ---------- Cartão de cada exercício ----------
+function cartaoExercicio(ex, n) {
+  const chave = hoje + "|" + ex.nome;
+  const feito = localStorage.getItem("feito|" + chave) === "1";
+  const card = document.createElement("div");
+  card.className = "ex" + (feito ? " feito" : "");
+
+  const link = VIDEOS[ex.nome] || "https://www.youtube.com/results?search_query=" + encodeURIComponent(ex.nome + " como fazer");
+  const ultima = localStorage.getItem("carga|" + ex.nome) || "";
+
+  card.innerHTML = `
+    <div class="ex-top">
+      <div class="num">${String(n).padStart(2, "0")}</div>
+      <div class="ex-info">
+        <div class="ex-nome"></div>
+        <div class="ex-meta">
+          <span class="serie"></span>
+          <button class="rest"></button>
+        </div>
+      </div>
+      <button class="chk" aria-label="Marcar como feito">${feito ? "✓" : ""}</button>
+    </div>
+    <div class="ex-foot">
+      <label class="carga">Carga
+        <input type="number" inputmode="decimal" step="0.5" value="${ultima}"> kg
+      </label>
+      <span class="ult">${ultima ? "última: " + ultima + " kg" : ""}</span>
+      <a class="video" href="${link}" target="_blank" rel="noopener">▶ Assistir</a>
+    </div>`;
+
+  card.querySelector(".ex-nome").textContent = ex.nome;
+  card.querySelector(".serie").textContent = ex.series;
+
+  const seg = descansoPara(ex.nome);
+  const btnRest = card.querySelector(".rest");
+  btnRest.textContent = "⏱ " + rotuloTempo(seg);
+  btnRest.onclick = () => {
+    ativarAudio();
+    $("alerta").classList.remove("on");
+    iniciarDescanso(seg);
+    document.querySelector(".card").scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
+  card.querySelector(".chk").onclick = () => {
+    const novo = !card.classList.contains("feito");
+    card.classList.toggle("feito", novo);
+    card.querySelector(".chk").textContent = novo ? "✓" : "";
+    localStorage.setItem("feito|" + chave, novo ? "1" : "0");
+    atualizaProgresso();
+  };
+
+  const inp = card.querySelector("input");
+  inp.onchange = () => {
+    localStorage.setItem("carga|" + ex.nome, inp.value);
+    card.querySelector(".ult").textContent = inp.value ? "última: " + inp.value + " kg" : "";
+  };
+  return card;
+}
+
+// ---------- Som e aviso ----------
+let ctxAudio = null;
+function ativarAudio() {
+  try {
+    ctxAudio = ctxAudio || new (window.AudioContext || window.webkitAudioContext)();
+    if (ctxAudio.state === "suspended") ctxAudio.resume();
+  } catch (e) {}
+}
+function sino() {
+  try {
+    ativarAudio();
+    [0, 0.35, 0.7].forEach(t => {
+      const o = ctxAudio.createOscillator();
+      const g = ctxAudio.createGain();
+      o.frequency.value = 880;
+      g.gain.setValueAtTime(0.4, ctxAudio.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(0.001, ctxAudio.currentTime + t + 0.3);
+      o.connect(g).connect(ctxAudio.destination);
+      o.start(ctxAudio.currentTime + t);
+      o.stop(ctxAudio.currentTime + t + 0.3);
+    });
+  } catch (e) {}
+  if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+}
+
+// ---------- Descanso ----------
+let descInterval = null, descRestante = 0;
+function iniciarDescanso(seg) {
+  clearInterval(descInterval);
+  descRestante = seg;
+  atualizaDescanso();
+  descInterval = setInterval(() => {
+    descRestante--;
+    atualizaDescanso();
+    if (descRestante <= 0) {
+      clearInterval(descInterval);
+      $("tempoDescanso").textContent = "Pronto!";
+      $("alerta").classList.add("on");
+      sino();
+    }
+  }, 1000);
+}
+function atualizaDescanso() {
+  const m = Math.floor(descRestante / 60), s = descRestante % 60;
+  $("tempoDescanso").textContent = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+}
+document.querySelectorAll("[data-desc]").forEach(b =>
+  b.onclick = () => { ativarAudio(); $("alerta").classList.remove("on"); iniciarDescanso(+b.dataset.desc); });
+$("btnPararDesc").onclick = () => { clearInterval(descInterval); $("alerta").classList.remove("on"); $("tempoDescanso").textContent = "--"; };
+
+// ---------- Cronômetro do treino ----------
+let treinoInicio = 0, treinoAcum = 0, treinoRodando = false, treinoTimer = null;
+function formataTempo(ms) {
+  const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+  const mm = String(m).padStart(2, "0"), ss = String(s).padStart(2, "0");
+  return h ? h + ":" + mm + ":" + ss : mm + ":" + ss;
+}
+let treinoInicioReal = null; // hora em que o treino começou (relógio)
+$("btnTreino").onclick = () => {
+  if (treinoRodando) {
+    treinoAcum += Date.now() - treinoInicio;
+    clearInterval(treinoTimer);
+    treinoRodando = false;
+    $("btnTreino").textContent = "Continuar";
+  } else {
+    if (!treinoInicioReal) treinoInicioReal = new Date();
+    treinoInicio = Date.now();
+    treinoRodando = true;
+    $("btnTreino").textContent = "Pausar";
+    treinoTimer = setInterval(() => $("tempoTreino").textContent = formataTempo(treinoAcum + Date.now() - treinoInicio), 500);
+  }
+};
+function zerarTreino() {
+  clearInterval(treinoTimer);
+  treinoRodando = false; treinoAcum = 0; treinoInicioReal = null;
+  $("tempoTreino").textContent = "00:00";
+  $("btnTreino").textContent = "Iniciar";
+}
+$("btnZerar").onclick = zerarTreino;
+
+// ---------- Histórico (salvo neste navegador) ----------
+function hora(d) { return d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); }
+function lerHistorico() {
+  try { return JSON.parse(localStorage.getItem("historico") || "[]"); } catch (e) { return []; }
+}
+function gravarHistorico(h) {
+  try { localStorage.setItem("historico", JSON.stringify(h)); } catch (e) {}
+}
+function renderHistorico() {
+  const box = $("historico");
+  const h = lerHistorico();
+  box.innerHTML = "";
+  if (!h.length) {
+    box.innerHTML = '<div class="rotina-card">Nenhum treino registrado ainda. Toque em "Finalizar" ao terminar.</div>';
+    return;
+  }
+  h.slice().reverse().forEach(r => {
+    const item = document.createElement("div");
+    item.className = "hist-item";
+    const topo = document.createElement("div");
+    topo.className = "hist-dia";
+    topo.innerHTML = "<span></span><small></small>";
+    topo.querySelector("span").textContent = r.dia;
+    topo.querySelector("small").textContent = r.data;
+    const linha = document.createElement("div");
+    linha.className = "hist-linha";
+    linha.innerHTML = "Início <b>" + r.inicio + "</b> · Fim <b>" + r.fim + "</b> · Duração <span class='dest'>" + r.duracao + "</span>";
+    const extra = document.createElement("div");
+    extra.className = "hist-linha";
+    extra.textContent = r.feitos + " exercício(s) marcado(s) como feito(s)";
+    item.append(topo, linha, extra);
+    box.appendChild(item);
+  });
+}
+$("btnFinalizar").onclick = () => {
+  if (!treinoInicioReal) return; // nada iniciado
+  const agora = new Date();
+  const total = treinoAcum + (treinoRodando ? Date.now() - treinoInicio : 0);
+  const h = lerHistorico();
+  h.push({
+    dia: DIAS[diaAtual].nome,
+    data: treinoInicioReal.toLocaleDateString("pt-BR"),
+    inicio: hora(treinoInicioReal),
+    fim: hora(agora),
+    duracao: formataTempo(total),
+    feitos: document.querySelectorAll("#exercicios .ex.feito").length,
+  });
+  gravarHistorico(h);
+  zerarTreino();
+  renderHistorico();
+};
+$("btnApagarHist").onclick = () => {
+  try { localStorage.removeItem("historico"); } catch (e) {}
+  renderHistorico();
+};
+
+// ---------- Louvores ----------
+const player = $("player");
+let atual = 0;
+function tocar(i) {
+  atual = i;
+  player.src = LOUVORES[i].url;
+  player.play().catch(() => {});
+  $("agora").textContent = "Tocando: " + LOUVORES[i].titulo;
+  [...$("faixas").children].forEach((el, j) => el.classList.toggle("ativa", j === i));
+  if ("mediaSession" in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: LOUVORES[i].titulo, artist: "Louvores" });
+  }
+}
+if (LOUVORES.length) {
+  LOUVORES.forEach((l, i) => {
+    const f = document.createElement("div");
+    f.className = "faixa";
+    f.textContent = (i + 1) + ". " + l.titulo;
+    f.onclick = () => tocar(i);
+    $("faixas").appendChild(f);
+  });
+  player.addEventListener("ended", () => { if (atual + 1 < LOUVORES.length) tocar(atual + 1); });
+} else {
+  player.style.display = "none";
+  $("agora").textContent = "Adicione os arquivos de música na configuração, ou use as playlists abaixo.";
+}
+if ("mediaSession" in navigator) {
+  navigator.mediaSession.setActionHandler("nexttrack", () => { if (atual + 1 < LOUVORES.length) tocar(atual + 1); });
+  navigator.mediaSession.setActionHandler("previoustrack", () => { if (atual > 0) tocar(atual - 1); });
+}
+PLAYLISTS.forEach(p => {
+  const a = document.createElement("a");
+  a.href = p.url; a.target = "_blank"; a.rel = "noopener";
+  const eh = p.nome.toLowerCase();
+  a.className = "btn " + (eh.includes("youtube") ? "yt" : "spot");
+  a.textContent = "Abrir " + p.nome;
+  $("playlists").appendChild(a);
+});
+
+// ---------- Início ----------
+mostrarDia(diaAtual);
+renderHistorico();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
