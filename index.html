@@ -472,6 +472,16 @@ const FOTOS = {
   "Flexão de joelho": "Standing_Leg_Curl",
   "Prancha": "Plank"
 };
+// Versões no Monocross (polia)
+Object.assign(FOTOS, {
+  "Rosca martelo": "Cable_Hammer_Curls_-_Rope_Attachment",
+  "Elevação lateral": "Standing_Low-Pulley_Deltoid_Raise",
+  "Desenvolvimento": "Cable_Shoulder_Press",
+  "Remada unilateral": "Seated_One-arm_Cable_Pulley_Rows",
+  "Sumô": "Cable_Deadlifts",
+});
+["Rosca martelo", "Elevação lateral", "Desenvolvimento", "Remada unilateral", "Sumô"].forEach(n =>
+  VIDEOS[n] = VIDEOS[n] || "https://www.youtube.com/results?search_query=" + encodeURIComponent(n + " no cross polia como fazer"));
 function animacao(nome) {
   const box = document.createElement("div");
   box.className = "anim";
