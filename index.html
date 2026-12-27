@@ -186,6 +186,10 @@
   .along .rotulo { text-align: left; margin: 0 4px 8px; }
   .along .btn { text-decoration: none; display: block; }
   .along.depois { margin-top: 14px; }
+  .anim { position: relative; aspect-ratio: 3 / 2; margin: 10px 0; background: #000; border-radius: 12px; overflow: hidden; }
+  .anim img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .anim img + img { opacity: 0; }
+  .anim.fim img + img { opacity: 1; }
 </style>
 </head>
 <body>
@@ -404,6 +408,50 @@ function descansoPara(nome) {
 }
 function rotuloTempo(s) { return s >= 60 ? (s / 60) + " min" : s + " s"; }
 
+// Fotos de execução (banco free-exercise-db, domínio público)
+const FOTOS_URL = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/";
+const FOTOS = {
+  "Flexão no step": "Incline_Push-Up",
+  "Crucifixo unilateral de cima pra baixo": "Single-Arm_Cable_Crossover",
+  "Desenvolvimento": "Dumbbell_Shoulder_Press",
+  "Elevação lateral": "Side_Lateral_Raise",
+  "Tríceps na corda": "Triceps_Pushdown_-_Rope_Attachment",
+  "Tríceps acima da cabeça": "Cable_Rope_Overhead_Triceps_Extension",
+  "Puxada frente": "Wide-Grip_Lat_Pulldown",
+  "Remada sentada": "Seated_Cable_Rows",
+  "Remada unilateral": "One-Arm_Dumbbell_Row",
+  "Pulldown": "Straight-Arm_Pulldown",
+  "Face pull": "Face_Pull",
+  "Rosca direta": "Standing_Biceps_Cable_Curl",
+  "Rosca martelo": "Hammer_Curls",
+  "Búlgaro no step": "Split_Squat_with_Dumbbells",
+  "Subida no step": "Dumbbell_Step_Ups",
+  "Sumô": "Sumo_Deadlift",
+  "Extensão de joelho": "Single-Leg_Leg_Extension",
+  "Stiff": "Stiff-Legged_Dumbbell_Deadlift",
+  "Panturrilha": "Standing_Dumbbell_Calf_Raise",
+  "Abdominal na polia": "Cable_Crunch",
+  "Hip thrust": "Barbell_Hip_Thrust",
+  "Coice": "One-Legged_Cable_Kickback",
+  "Abdução": "Thigh_Abductor",
+  "Flexão de joelho": "Standing_Leg_Curl",
+  "Prancha": "Plank"
+};
+function animacao(nome) {
+  const box = document.createElement("div");
+  box.className = "anim";
+  [0, 1].forEach(i => {
+    const img = document.createElement("img");
+    img.loading = "lazy";
+    img.alt = "Execução: " + nome;
+    img.src = FOTOS_URL + FOTOS[nome] + "/" + i + ".jpg";
+    img.onerror = () => box.remove();
+    box.appendChild(img);
+  });
+  return box;
+}
+setInterval(() => document.querySelectorAll(".anim").forEach(a => a.classList.toggle("fim")), 1200);
+
 const $ = id => document.getElementById(id);
 const hoje = new Date().toDateString();
 let diaAtual = (new Date().getDay() + 6) % 7; // Segunda = 0 ... Domingo = 6
@@ -532,6 +580,7 @@ function cartaoExercicio(ex, n) {
     localStorage.setItem("carga|" + ex.nome, inp.value);
     card.querySelector(".ult").textContent = inp.value ? "última: " + inp.value + " kg" : "";
   };
+  if (FOTOS[ex.nome]) card.querySelector(".ex-top").after(animacao(ex.nome));
   return card;
 }
 
