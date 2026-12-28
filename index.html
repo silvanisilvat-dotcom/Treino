@@ -295,10 +295,10 @@
   <b>Final:</b> bike 3 min + alongamento parado, 30 s por lado
 </div>
 
-<h2>Sábado e domingo</h2>
+<h2>Sexta e sábado</h2>
 <div class="rotina-card">
-  <b>Sábado:</b> bike leve + mobilidade (opcional, ~35 min)<br>
-  <b>Domingo:</b> descanso
+  <b>Sexta:</b> bike leve + mobilidade (opcional, ~35 min)<br>
+  <b>Sábado:</b> descanso
 </div>
 
 <h2>Louvores</h2>
@@ -504,7 +504,7 @@ setInterval(() => document.querySelectorAll(".anim").forEach(a => a.classList.to
 
 const $ = id => document.getElementById(id);
 const hoje = new Date().toDateString();
-let diaAtual = (new Date().getDay() + 6) % 7; // Segunda = 0 ... Domingo = 6
+let diaAtual = new Date().getDay(); // Domingo = 0 ... Sábado = 6
 
 // ---------- Progresso ----------
 function atualizaProgresso() {
@@ -516,7 +516,7 @@ function atualizaProgresso() {
   $("anelNum").textContent = pct + "%";
   $("contagem").textContent = total ? feitos + " de " + total + " feitos" : "";
   const dia = DIAS[diaAtual];
-  $("heroTitulo").textContent = dia.nome === DIAS[(new Date().getDay() + 6) % 7].nome ? "Hoje · " + dia.nome : dia.nome;
+  $("heroTitulo").textContent = dia.nome === DIAS[new Date().getDay()].nome ? "Hoje · " + dia.nome : dia.nome;
   $("heroSub").textContent = !total
     ? dia.foco
     : pct === 100 ? "Treino concluído. Excelente trabalho!" : "Marque os exercícios conforme for concluindo.";
@@ -566,6 +566,11 @@ function mostrarDia(i) {
   if (depois) lista.appendChild(depois);
   atualizaProgresso();
 }
+
+// Semana começa no domingo; descanso no sábado
+const NOVOS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+const along = DIAS.map(d => ALONGAMENTO[d.nome]);
+DIAS.forEach((d, i) => { d.nome = NOVOS[i]; ALONGAMENTO[NOVOS[i]] = along[i]; });
 
 DIAS.forEach((d, i) => {
   const b = document.createElement("button");
@@ -829,7 +834,7 @@ document.querySelector(".hero").insertAdjacentHTML("beforebegin", "<div class='v
 
 // Frequência
 secao("Frequência", "<div class='rotulo'>Dias treinados nesta semana</div><div class='numero' id='freqN'>0</div><p class='aviso' id='freqT' style='text-align:center'></p>");
-const segunda = d => { const x = new Date(d); x.setHours(12,0,0,0); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x.toDateString(); };
+const segunda = d => { const x = new Date(d); x.setHours(12,0,0,0); x.setDate(x.getDate() - x.getDay()); return x.toDateString(); };
 function frequencia() {
   const datas = lerHistorico().map(r => { const [d,m,a] = r.data.split("/"); return new Date(a, m-1, d, 12); });
   const atualSem = segunda(new Date());
