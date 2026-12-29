@@ -354,7 +354,7 @@ const DIAS = [
     { nome: "Rosca martelo", series: "2×12–15" },
   ]},
   { nome: "Sexta", foco: "Glúteo e posterior + abdômen", exercicios: [
-    { nome: "Hip thrust", series: "3×10–15" },
+    { nome: "Pull through na polia", series: "3×10–15" },
     { nome: "Stiff", series: "3×8–12" },
     { nome: "Coice", series: "2×12–15 por perna" },
     { nome: "Abdução", series: "2×12–15 por perna" },
@@ -434,7 +434,7 @@ const PLAYLISTS = [
 // Compostos pesados: 2 min, para recuperar a força entre as séries.
 // Compostos leves e médios: 90 s.
 // Isolados e panturrilha/abdômen: 60 s.
-const DESC_120 = ["Hip thrust", "Stiff", "Búlgaro no step", "Sumô", "Remada sentada", "Puxada frente", "Desenvolvimento", "Remada unilateral"];
+const DESC_120 = ["Pull through na polia", "Stiff", "Búlgaro no step", "Sumô", "Remada sentada", "Puxada frente", "Desenvolvimento", "Remada unilateral"];
 const DESC_90  = ["Flexão no step", "Crucifixo unilateral de cima pra baixo", "Subida no step", "Pulldown"];
 function descansoPara(nome) {
   if (DESC_120.includes(nome)) return 120;
@@ -466,7 +466,7 @@ const FOTOS = {
   "Stiff": "Stiff-Legged_Dumbbell_Deadlift",
   "Panturrilha": "Standing_Dumbbell_Calf_Raise",
   "Abdominal na polia": "Cable_Crunch",
-  "Hip thrust": "Barbell_Hip_Thrust",
+  "Pull through na polia": "Barbell_Hip_Thrust",
   "Coice": "One-Legged_Cable_Kickback",
   "Abdução": "Thigh_Abductor",
   "Flexão de joelho": "Standing_Leg_Curl",
@@ -486,6 +486,54 @@ Object.assign(FOTOS, {
 ["Búlgaro no step", "Subida no step", "Stiff", "Panturrilha"].forEach(n => {
   delete FOTOS[n];
   VIDEOS[n] = VIDEOS[n] || "https://www.youtube.com/results?search_query=" + encodeURIComponent(n + " no cross polia como fazer");
+});
+// Fotos dos alongamentos: [antes, depois]
+const ALONGA_FOTOS = {
+  "Peito": ["Dynamic_Chest_Stretch", "Elbows_Back"],
+  "Ombros": ["Arm_Circles", "Shoulder_Stretch"],
+  "Tríceps": ["Arm_Circles", "Triceps_Stretch"],
+  "Costas": ["Dynamic_Back_Stretch", "Childs_Pose"],
+  "Bíceps": ["Arm_Circles", "Standing_Biceps_Stretch"],
+  "Quadríceps": ["Standing_Hip_Flexors", "Kneeling_Hip_Flexor"],
+  "Adutores": ["Groiners", "Side_Lying_Groin_Stretch"],
+  "Posterior": ["Inchworm", "Seated_Floor_Hamstring_Stretch"],
+  "Panturrilha": ["Ankle_Circles", "Calf_Stretch_Hands_Against_Wall"],
+  "Abdômen": ["Torso_Rotation", "Overhead_Stretch"],
+  "Glúteos": ["Standing_Hip_Circles", "Ankle_On_The_Knee"],
+  "Abdutores": ["Standing_Hip_Circles", "IT_Band_and_Glute_Stretch"],
+  "Quadril": ["Standing_Hip_Circles", "Kneeling_Hip_Flexor"],
+  "Coluna": ["Cat_Stretch", "Childs_Pose"],
+};
+const barraOriginal = alongaBarra;
+alongaBarra = function (nomeDia, momento) {
+  const box = barraOriginal(nomeDia, momento);
+  if (!box) return box;
+  const fotos = new Map();
+  ALONGAMENTO[nomeDia].forEach(g => {
+    const id = (ALONGA_FOTOS[g.grupo] || [])[momento === "antes" ? 0 : 1];
+    if (id) fotos.set(id, fotos.has(id) ? fotos.get(id) + " e " + g.grupo : g.grupo);
+  });
+  fotos.forEach((grupo, id) => {
+    const item = document.createElement("div"), titulo = document.createElement("b"), quadro = document.createElement("div");
+    titulo.textContent = grupo;
+    quadro.className = "anim";
+    [0, 1].forEach(i => {
+      const img = document.createElement("img");
+      img.loading = "lazy"; img.alt = "Alongamento: " + grupo;
+      img.src = FOTOS_URL + id + "/" + i + ".jpg";
+      img.onerror = () => item.remove();
+      quadro.appendChild(img);
+    });
+    item.append(titulo, quadro);
+    box.appendChild(item);
+  });
+  return box;
+};
+// Só o que dá para fazer com Monocross, bike e step
+FOTOS["Pull through na polia"] = "Pull_Through";
+["Extensão de joelho", "Flexão de joelho", "Abdução"].forEach(n => {
+  delete FOTOS[n];
+  VIDEOS[n] = VIDEOS[n] || "https://www.youtube.com/results?search_query=" + encodeURIComponent(n + " na polia com tornozeleira");
 });
 function animacao(nome) {
   const box = document.createElement("div");
