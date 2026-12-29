@@ -257,7 +257,7 @@
   </defs>
 </svg>
 
-<div class="alerta" id="alerta" onclick="this.classList.remove('on')">⏰ Descanso finalizado · próxima série<br><small style="font-weight:600;opacity:.75">toque para fechar</small></div>
+<div class="alerta" id="alerta" onclick="this.classList.remove('on')">⏰ Descanso finalizado · próxima série</div>
 
 <header class="topo">
   <div class="kicker">Programa semanal</div>
@@ -687,7 +687,7 @@ function cartaoExercicio(ex, n) {
     ativarAudio();
     $("alerta").classList.remove("on");
     iniciarDescanso(seg);
-    document.querySelector(".card").scrollIntoView({ behavior: "smooth", block: "center" });
+    cronometroNoCartao(btnRest, seg);
   };
 
   card.querySelector(".chk").onclick = () => {
@@ -712,7 +712,7 @@ let ctxAudio = null;
 function ativarAudio() {
   try {
     ctxAudio = ctxAudio || new (window.AudioContext || window.webkitAudioContext)();
-    if (ctxAudio.state === "suspended") ctxAudio.resume();
+    if (ctxAudio.state !== "running") ctxAudio.resume();
   } catch (e) {}
 }
 function sino() {
@@ -722,7 +722,7 @@ function sino() {
       const o = ctxAudio.createOscillator();
       const g = ctxAudio.createGain();
       o.frequency.value = 880;
-      g.gain.setValueAtTime(0.4, ctxAudio.currentTime + t);
+      g.gain.setValueAtTime(1, ctxAudio.currentTime + t);
       g.gain.exponentialRampToValueAtTime(0.001, ctxAudio.currentTime + t + 0.3);
       o.connect(g).connect(ctxAudio.destination);
       o.start(ctxAudio.currentTime + t);
@@ -734,28 +734,52 @@ function sino() {
 
 // ---------- Descanso ----------
 let descInterval = null, descRestante = 0;
+let botaoAtivo = null, telaAcesa = null, fechaAlerta = null;
+function cronometroNoCartao(botao, seg) {
+  botaoAtivo = botao;
+  botao.dataset.rotulo = botao.dataset.rotulo || botao.textContent;
+  atualizaDescanso();
+}
+function soltarBotao() {
+  if (botaoAtivo) botaoAtivo.textContent = botaoAtivo.dataset.rotulo;
+  botaoAtivo = null;
+}
+function liberarTela() { if (telaAcesa) telaAcesa.release().catch(() => {}); telaAcesa = null; }
 function iniciarDescanso(seg) {
   clearInterval(descInterval);
+  clearTimeout(fechaAlerta);
+  soltarBotao();
+  liberarTela();
+  if (navigator.wakeLock) navigator.wakeLock.request("screen").then(t => telaAcesa = t).catch(() => {});
+  const fim = Date.now() + seg * 1000;
   descRestante = seg;
   atualizaDescanso();
   descInterval = setInterval(() => {
-    descRestante--;
+    descRestante = Math.max(0, Math.ceil((fim - Date.now()) / 1000));
     atualizaDescanso();
     if (descRestante <= 0) {
       clearInterval(descInterval);
       $("tempoDescanso").textContent = "Pronto!";
+      if (botaoAtivo) botaoAtivo.textContent = "✅ Pronto!";
+      const botao = botaoAtivo;
+      botaoAtivo = null;
+      setTimeout(() => { if (botao && botao !== botaoAtivo) botao.textContent = botao.dataset.rotulo; }, 5000);
       $("alerta").classList.add("on");
+      fechaAlerta = setTimeout(() => $("alerta").classList.remove("on"), 5000);
+      liberarTela();
       sino();
     }
-  }, 1000);
+  }, 250);
 }
 function atualizaDescanso() {
   const m = Math.floor(descRestante / 60), s = descRestante % 60;
-  $("tempoDescanso").textContent = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+  const texto = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+  $("tempoDescanso").textContent = texto;
+  if (botaoAtivo) botaoAtivo.textContent = "⏳ " + texto;
 }
 document.querySelectorAll("[data-desc]").forEach(b =>
   b.onclick = () => { ativarAudio(); $("alerta").classList.remove("on"); iniciarDescanso(+b.dataset.desc); });
-$("btnPararDesc").onclick = () => { clearInterval(descInterval); $("alerta").classList.remove("on"); $("tempoDescanso").textContent = "--"; };
+$("btnPararDesc").onclick = () => { clearInterval(descInterval); soltarBotao(); liberarTela(); $("alerta").classList.remove("on"); $("tempoDescanso").textContent = "--"; };
 
 // ---------- Cronômetro do treino ----------
 let treinoInicio = 0, treinoAcum = 0, treinoRodando = false, treinoTimer = null;
@@ -1001,7 +1025,7 @@ frequencia(); grafico(); progressao();
   let escuro = false; try { escuro = localStorage.getItem("tema") === "escuro"; } catch (e) {}
   b.onclick = () => { escuro = !escuro; aplicar(escuro); try { localStorage.setItem("tema", escuro ? "escuro" : "claro"); } catch (e) {} };
   document.querySelector(".topo").appendChild(b); aplicar(escuro);
-  b.insertAdjacentHTML("afterend", "<small>Versão 13</small>");
+  b.insertAdjacentHTML("afterend", "<small>Versão 14</small>");
 })();
 </script>
 </body>
