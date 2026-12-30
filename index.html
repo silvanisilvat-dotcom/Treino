@@ -355,8 +355,8 @@ const DIAS = [
     { nome: "Rosca martelo", series: "2×12–15" },
   ]},
   { nome: "Quarta", foco: "Pernas (frente da coxa) + abdômen", exercicios: [
-    { nome: "Búlgaro no step", series: "3×8–12 por perna" },
-    { nome: "Subida no step", series: "2×10 por perna" },
+    { nome: "Agachamento na polia", series: "3×10–12" },
+    { nome: "Avanço para trás na polia", series: "2×10 por perna" },
     { nome: "Sumô", series: "3×10–12" },
     { nome: "Extensão de joelho", series: "2×12–15 por perna" },
     { nome: "Stiff", series: "2×10–12" },
@@ -378,7 +378,7 @@ const DIAS = [
     { nome: "Stiff", series: "3×8–12" },
     { nome: "Coice", series: "2×12–15 por perna" },
     { nome: "Abdução", series: "2×12–15 por perna" },
-    { nome: "Subida no step", series: "2×10 por perna" },
+    { nome: "Avanço para trás na polia", series: "2×10 por perna" },
     { nome: "Flexão de joelho", series: "2×12–15 por perna" },
     { nome: "Panturrilha", series: "2×12–20" },
     { nome: "Prancha", series: "2×30–45 s" },
@@ -454,8 +454,8 @@ const PLAYLISTS = [
 // Compostos pesados: 2 min, para recuperar a força entre as séries.
 // Compostos leves e médios: 90 s.
 // Isolados e panturrilha/abdômen: 60 s.
-const DESC_120 = ["Pull through na polia", "Stiff", "Búlgaro no step", "Sumô", "Remada sentada", "Puxada frente", "Desenvolvimento", "Remada unilateral"];
-const DESC_90  = ["Flexão no step", "Crucifixo unilateral de cima pra baixo", "Subida no step", "Pulldown"];
+const DESC_120 = ["Pull through na polia", "Stiff", "Agachamento na polia", "Sumô", "Remada sentada", "Puxada frente", "Desenvolvimento", "Remada unilateral"];
+const DESC_90  = ["Flexão no step", "Crucifixo unilateral de cima pra baixo", "Avanço para trás na polia", "Pulldown"];
 function descansoPara(nome) {
   if (DESC_120.includes(nome)) return 120;
   if (DESC_90.includes(nome)) return 90;
@@ -479,8 +479,8 @@ const FOTOS = {
   "Face pull": "Face_Pull",
   "Rosca direta": "Standing_Biceps_Cable_Curl",
   "Rosca martelo": "Hammer_Curls",
-  "Búlgaro no step": "Split_Squat_with_Dumbbells",
-  "Subida no step": "Dumbbell_Step_Ups",
+  "Agachamento na polia": "Split_Squat_with_Dumbbells",
+  "Avanço para trás na polia": "Dumbbell_Step_Ups",
   "Sumô": "Sumo_Deadlift",
   "Extensão de joelho": "Single-Leg_Leg_Extension",
   "Stiff": "Stiff-Legged_Dumbbell_Deadlift",
@@ -503,7 +503,7 @@ Object.assign(FOTOS, {
 ["Rosca martelo", "Elevação lateral", "Desenvolvimento", "Remada unilateral", "Sumô"].forEach(n =>
   VIDEOS[n] = VIDEOS[n] || "https://www.youtube.com/results?search_query=" + encodeURIComponent(n + " no cross polia como fazer"));
 // Sem fotos com halter: nestes, só o vídeo
-["Búlgaro no step", "Subida no step", "Stiff", "Panturrilha"].forEach(n => {
+["Agachamento na polia", "Avanço para trás na polia", "Stiff", "Panturrilha"].forEach(n => {
   delete FOTOS[n];
   VIDEOS[n] = VIDEOS[n] || "https://www.youtube.com/results?search_query=" + encodeURIComponent(n + " no cross polia como fazer");
 });
@@ -1025,7 +1025,7 @@ frequencia(); grafico(); progressao();
   let escuro = false; try { escuro = localStorage.getItem("tema") === "escuro"; } catch (e) {}
   b.onclick = () => { escuro = !escuro; aplicar(escuro); try { localStorage.setItem("tema", escuro ? "escuro" : "claro"); } catch (e) {} };
   document.querySelector(".topo").appendChild(b); aplicar(escuro);
-  b.insertAdjacentHTML("afterend", "<small>Versão 14</small>");
+  b.insertAdjacentHTML("afterend", "<small>Versão 15</small>");
 })();
 </script>
 </body>
