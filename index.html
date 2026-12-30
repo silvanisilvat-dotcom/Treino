@@ -555,6 +555,8 @@ FOTOS["Pull through na polia"] = "Pull_Through";
   delete FOTOS[n];
   VIDEOS[n] = VIDEOS[n] || "https://www.youtube.com/results?search_query=" + encodeURIComponent(n + " na polia com tornozeleira");
 });
+FOTOS["Agachamento na polia"] = "Bodyweight_Squat";
+FOTOS["Avanço para trás na polia"] = "Split_Squats";
 function animacao(nome) {
   const box = document.createElement("div");
   box.className = "anim";
@@ -1025,7 +1027,7 @@ frequencia(); grafico(); progressao();
   let escuro = false; try { escuro = localStorage.getItem("tema") === "escuro"; } catch (e) {}
   b.onclick = () => { escuro = !escuro; aplicar(escuro); try { localStorage.setItem("tema", escuro ? "escuro" : "claro"); } catch (e) {} };
   document.querySelector(".topo").appendChild(b); aplicar(escuro);
-  b.insertAdjacentHTML("afterend", "<small>Versão 15</small>");
+  b.insertAdjacentHTML("afterend", "<small>Versão 16</small>");
 })();
 </script>
 </body>
