@@ -245,6 +245,9 @@
   .along .btns > :last-child:nth-child(odd) { grid-column:1/-1; }
   .along .rotulo { letter-spacing:.05em; }
   .along b { margin-top:18px; }
+  .anim svg { position:absolute; inset:0; width:100%; height:100%; background:#fff; }
+  .anim svg + svg { opacity:0; }
+  .anim.fim svg + svg { opacity:1; }
 </style>
 </head>
 <body>
@@ -557,6 +560,30 @@ FOTOS["Pull through na polia"] = "Pull_Through";
 });
 FOTOS["Agachamento na polia"] = "Bodyweight_Squat";
 FOTOS["Avanço para trás na polia"] = "Split_Squats";
+// Desenhos animados na polia: cabeça, ombro, quadril, perna de apoio, perna que trabalha, mão, cabo preso em
+const DESENHOS = {
+  "Extensão de joelho": [["150,45","150,70","150,135","190,140 190,205","195,140 195,205","160,125","a"], ["150,45","150,70","150,135","190,140 190,205","195,140 255,140","160,125","a"]],
+  "Flexão de joelho": [["130,40","135,65","145,125","145,165 145,205","145,165 145,205","100,95","a"], ["130,40","135,65","145,125","145,165 145,205","155,165 200,135","100,95","a"]],
+  "Abdução": [["150,40","150,65","150,125","138,165 135,205","150,165 148,205","105,95","a"], ["150,40","150,65","150,125","138,165 135,205","180,160 220,185","105,95","a"]],
+  "Stiff": [["165,35","165,60","165,125","165,165 165,205","165,165 165,205","155,125","m"], ["95,95","115,105","180,125","170,165 165,205","170,165 165,205","112,165","m"]],
+  "Panturrilha": [["165,40","165,65","165,130","165,170 165,207","165,170 165,207","160,130","m"], ["165,22","165,47","165,112","165,152 165,187","165,152 165,187","160,112","m"]],
+  "Agachamento na polia": [["165,35","165,60","165,125","165,165 165,205","165,165 165,205","140,80","m"], ["160,85","170,108","195,165","145,165 165,205","145,165 165,205","140,125","m"]],
+  "Avanço para trás na polia": [["150,35","150,60","150,125","150,165 150,205","150,165 150,205","130,95","m"], ["150,60","150,85","150,150","105,155 110,205","170,195 220,200","130,120","m"]],
+};
+function desenho(nome) {
+  const box = document.createElement("div");
+  box.className = "anim";
+  DESENHOS[nome].forEach(([c, o, q, apoio, move, mao, preso]) => {
+    const [x, y] = c.split(","), ponta = preso === "a" ? move.split(" ")[1] : mao;
+    const linha = (p, cor, w) => `<polyline points="${p}" fill="none" stroke="${cor}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const banco = nome === "Extensão de joelho" ? linha("130,145 185,145", "#888", 8) + linha("140,145 140,208", "#888", 6) : nome === "Panturrilha" ? linha(apoio.split(" ")[1] + " 148,210", "#d6246e", 9) : "";
+    box.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 300 220" role="img" aria-label="${nome} na polia"><rect width="300" height="220" fill="#fff"/>` +
+      linha("45,15 45,210", "#444", 9) + linha("15,212 285,212", "#999", 4) + banco + `<circle cx="52" cy="195" r="8" fill="#444"/>` +
+      linha("52,195 " + ponta, "#111", 2) + linha(o + " " + q + " " + apoio, "#8a8a99", 11) + linha(q + " " + move, "#d6246e", 11) +
+      linha(o + " " + mao, "#f08fbb", 8) + linha(o + " " + q, "#55505c", 14) + `<circle cx="${x}" cy="${y}" r="15" fill="#55505c"/></svg>`);
+  });
+  return box;
+}
 function animacao(nome) {
   const box = document.createElement("div");
   box.className = "anim";
@@ -705,7 +732,8 @@ function cartaoExercicio(ex, n) {
     localStorage.setItem("carga|" + ex.nome, inp.value);
     card.querySelector(".ult").textContent = inp.value ? "última: " + inp.value + " kg" : "";
   };
-  if (FOTOS[ex.nome]) card.querySelector(".ex-top").after(animacao(ex.nome));
+  if (DESENHOS[ex.nome]) card.querySelector(".ex-top").after(desenho(ex.nome));
+  else if (FOTOS[ex.nome]) card.querySelector(".ex-top").after(animacao(ex.nome));
   return card;
 }
 
@@ -1027,7 +1055,7 @@ frequencia(); grafico(); progressao();
   let escuro = false; try { escuro = localStorage.getItem("tema") === "escuro"; } catch (e) {}
   b.onclick = () => { escuro = !escuro; aplicar(escuro); try { localStorage.setItem("tema", escuro ? "escuro" : "claro"); } catch (e) {} };
   document.querySelector(".topo").appendChild(b); aplicar(escuro);
-  b.insertAdjacentHTML("afterend", "<small>Versão 16</small>");
+  b.insertAdjacentHTML("afterend", "<small>Versão 17</small>");
 })();
 </script>
 </body>
