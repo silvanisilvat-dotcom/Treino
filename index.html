@@ -1055,7 +1055,7 @@ frequencia(); grafico(); progressao();
   let escuro = false; try { escuro = localStorage.getItem("tema") === "escuro"; } catch (e) {}
   b.onclick = () => { escuro = !escuro; aplicar(escuro); try { localStorage.setItem("tema", escuro ? "escuro" : "claro"); } catch (e) {} };
   document.querySelector(".topo").appendChild(b); aplicar(escuro);
-  b.insertAdjacentHTML("afterend", "<small>Versão 18</small>");
+  b.insertAdjacentHTML("afterend", "<small>Versão 19</small>");
 })();
 </script>
 <script>
@@ -1087,6 +1087,33 @@ frequencia(); grafico(); progressao();
   $("exercicios").addEventListener("click", e => { if (e.target.matches(".chk, .rest")) conferir(e); });
   $("exercicios").addEventListener("change", e => { if (e.target.matches(".carga input")) conferir(e); });
   ["btnTreino", "btnZerar", "btnFinalizar"].forEach(id => $(id).addEventListener("click", guardar));
+})();
+</script>
+<script>
+// Dicas faladas
+(() => {
+  const DICAS = {"Flexão no step": "Mãos no step, corpo reto. Desça o peito devagar e empurre, sem deixar o quadril cair.", "Crucifixo unilateral de cima pra baixo": "Cotovelo levemente dobrado. Leve a mão para baixo e para o meio, apertando o peito.", "Desenvolvimento": "Abdômen firme. Empurre para cima sem arquear a lombar e desça devagar.", "Elevação lateral": "Suba o braço até a altura do ombro, sem balançar o corpo.", "Tríceps na corda": "Cotovelos colados no corpo. Estenda os braços e volte devagar.", "Tríceps acima da cabeça": "Cotovelos apontando para a frente. Estenda os braços sem arquear as costas.", "Puxada frente": "Puxe em direção ao peito, levando os cotovelos para baixo.", "Remada sentada": "Coluna reta. Puxe até a barriga e junte as escápulas.", "Remada unilateral": "Puxe o cotovelo para trás, sem girar o tronco.", "Pulldown": "Braços quase esticados. Leve as mãos até as coxas usando as costas.", "Face pull": "Puxe a corda em direção ao rosto, com os cotovelos altos.", "Rosca direta": "Cotovelos parados ao lado do corpo. Suba e desça devagar.", "Rosca martelo": "Palmas uma de frente para a outra. Não balance o tronco.", "Agachamento na polia": "Pés inteiros no chão, joelhos na direção dos pés. Na subida, aperte o bumbum.", "Avanço para trás na polia": "Dê um passo para trás, desça o joelho devagar e empurre com o pé da frente.", "Sumô": "Pés afastados, pontas para fora. Joelhos acompanham os pés e o bumbum aperta ao subir.", "Extensão de joelho": "Estique o joelho sem tranco, aperte a frente da coxa e volte devagar.", "Stiff": "Joelhos levemente dobrados, coluna reta. Leve o quadril para trás e aperte o bumbum ao subir.", "Panturrilha": "Suba o máximo na ponta dos pés, segure um segundo e desça devagar.", "Abdominal na polia": "Enrole o tronco levando os cotovelos em direção às coxas. Não puxe com os braços.", "Pull through na polia": "Quadril para trás, coluna reta. Volte apertando o bumbum.", "Coice": "Leve a perna para trás sem arquear a lombar e aperte o bumbum.", "Abdução": "Abra a perna para o lado, sem inclinar o tronco.", "Flexão de joelho": "Leve o calcanhar em direção ao bumbum, sem mexer o quadril.", "Prancha": "Corpo reto, abdômen e bumbum firmes. Respire sem prender o ar."};
+  function falar(texto) {
+    if (!window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = "pt-BR"; u.rate = 0.95;
+    speechSynthesis.speak(u);
+  }
+  function botoes() {
+    document.querySelectorAll("#exercicios .ex").forEach(card => {
+      const dica = DICAS[card.querySelector(".ex-nome").textContent];
+      if (!dica || card.querySelector(".dica")) return;
+      const b = document.createElement("button");
+      b.className = "btn dica"; b.textContent = "🔊 Ouvir dica";
+      b.style.cssText = "width:100%;margin:6px 0";
+      const p = document.createElement("p"); p.className = "aviso"; p.textContent = dica; p.hidden = true;
+      b.onclick = () => { p.hidden = false; falar(dica); };
+      card.querySelector(".ex-foot").before(b, p);
+    });
+  }
+  new MutationObserver(botoes).observe($("exercicios"), { childList: true });
+  botoes();
 })();
 </script>
 </body>
