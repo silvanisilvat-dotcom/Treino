@@ -1055,7 +1055,38 @@ frequencia(); grafico(); progressao();
   let escuro = false; try { escuro = localStorage.getItem("tema") === "escuro"; } catch (e) {}
   b.onclick = () => { escuro = !escuro; aplicar(escuro); try { localStorage.setItem("tema", escuro ? "escuro" : "claro"); } catch (e) {} };
   document.querySelector(".topo").appendChild(b); aplicar(escuro);
-  b.insertAdjacentHTML("afterend", "<small>Versão 17</small>");
+  b.insertAdjacentHTML("afterend", "<small>Versão 18</small>");
+})();
+</script>
+<script>
+// Cronômetro automático: começa no primeiro exercício, finaliza no último e sobrevive ao fechar o app
+(() => {
+  const guardar = () => { try { localStorage.setItem("cron", JSON.stringify({ treinoInicio, treinoAcum, treinoRodando, real: treinoInicioReal })); } catch (e) {} };
+  try {
+    const c = JSON.parse(localStorage.getItem("cron"));
+    if (c && c.real && new Date(c.real).toDateString() === new Date().toDateString()) {
+      treinoInicioReal = new Date(c.real);
+      treinoAcum = c.treinoAcum + (c.treinoRodando ? Date.now() - c.treinoInicio : 0);
+      $("tempoTreino").textContent = formataTempo(treinoAcum);
+      $("btnTreino").textContent = "Continuar";
+      if (c.treinoRodando) $("btnTreino").click();
+    }
+  } catch (e) {}
+  const iniciar = () => { if (!treinoInicioReal) $("btnTreino").click(); };
+  const conferir = e => {
+    if (e.target.matches(".chk, .rest, .carga input")) {
+      const todos = document.querySelectorAll("#exercicios .ex");
+      const completo = todos.length && [...todos].every(c => c.classList.contains("feito"));
+      if (e.target.matches(".chk") && completo) {
+        if (treinoInicioReal) $("btnFinalizar").click();
+        $("contagem").textContent = "Treino finalizado! 🎉";
+      } else if (!completo) iniciar();
+    }
+    guardar();
+  };
+  $("exercicios").addEventListener("click", e => { if (e.target.matches(".chk, .rest")) conferir(e); });
+  $("exercicios").addEventListener("change", e => { if (e.target.matches(".carga input")) conferir(e); });
+  ["btnTreino", "btnZerar", "btnFinalizar"].forEach(id => $(id).addEventListener("click", guardar));
 })();
 </script>
 </body>
